@@ -16,9 +16,9 @@ public class SkyLeviathanEntity extends BaseColossusEntity {
         super.tick();
         if (!this.getWorld().isClient) {
             if (this.getY() < 340.0) {
-                this.setVelocity(0, 0.3, 0);
+                this.setVelocity(0, 0.08, 0);
             } else {
-                this.setVelocity(Math.cos(this.age * 0.02) * 0.35, 0, Math.sin(this.age * 0.02) * 0.35);
+                this.setVelocity(Math.cos(this.age * 0.002) * 0.04, 0, Math.sin(this.age * 0.002) * 0.04);
             }
         }
     }
