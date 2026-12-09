@@ -1,6 +1,6 @@
 package com.horizonzero.item;
 
-import com.horizonzero.entity.ColossusEntity;
+import com.horizonzero.entity.BaseColossusEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -29,14 +29,14 @@ public class CameraItem extends Item {
 
             Vec3d start = user.getEyePos();
             Vec3d look = user.getRotationVector();
-            Vec3d end = start.add(look.multiply(600.0));
-            Box searchBox = new Box(start, end).expand(25.0);
+            Vec3d end = start.add(look.multiply(900.0));
+            Box searchBox = new Box(start, end).expand(45.0);
 
-            List<ColossusEntity> giants = world.getEntitiesByClass(ColossusEntity.class, searchBox, e -> true);
-            ColossusEntity target = null;
+            List<BaseColossusEntity> giants = world.getEntitiesByClass(BaseColossusEntity.class, searchBox, e -> true);
+            BaseColossusEntity target = null;
             double bestDist = Double.MAX_VALUE;
 
-            for (ColossusEntity giant : giants) {
+            for (BaseColossusEntity giant : giants) {
                 double dist = start.distanceTo(giant.getPos());
                 if (dist < bestDist) {
                     bestDist = dist;
