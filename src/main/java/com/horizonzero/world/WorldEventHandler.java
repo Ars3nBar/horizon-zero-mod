@@ -3,10 +3,11 @@ package com.horizonzero.world;
 import com.horizonzero.entity.BaseColossusEntity;
 import com.horizonzero.entity.ModEntities;
 import com.horizonzero.item.ModItems;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -14,34 +15,37 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
 
 public class WorldEventHandler {
     public static void register() {
-        // 1. Однократная генерация базы, катастроф и 10 Колоссов при загрузке мира
-        ServerWorldEvents.LOAD.register((server, world) -> {
-            if (world.getRegistryKey() != World.OVERWORLD) return;
-
+        // 1. Генерация базы прямо перед игроком при первом заходе в мир
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerPlayerEntity player = handler.player;
+            ServerWorld world = player.getServerWorld();
             HorizonState state = HorizonState.getServerState(world);
+
             if (!state.worldInitialized) {
                 state.worldInitialized = true;
-                BlockPos spawn = world.getSpawnPos();
+                BlockPos pPos = player.getBlockPos();
 
-                // Строим базу и 3 сюжетные локации с физическими уликами
-                BlockPos terminal = StructureBuilder.buildRadioStation(world, spawn);
+                BlockPos terminal = StructureBuilder.buildRadioStation(world, pPos);
                 state.basePos = terminal;
 
-                StructureBuilder.buildCrashedPlane(world, spawn.add(260, 0, -220));
-                DisasterStructures.buildRuinedBunker(world, spawn.add(-310, 0, 240));
-                DisasterStructures.buildAbandonedConvoy(world, spawn.add(180, 0, 290));
+                BlockPos planePos = pPos.add(220, 0, -180);
+                BlockPos bunkerPos = pPos.add(-240, 0, 190);
+                BlockPos convoyPos = pPos.add(150, 0, 230);
 
-                // Спавним ровно по 1 экземпляру каждого из 10 гигантских Колоссов по кругу от базы
+                StructureBuilder.buildCrashedPlane(world, planePos);
+                DisasterStructures.buildRuinedBunker(world, bunkerPos);
+                DisasterStructures.buildAbandonedConvoy(world, convoyPos);
+
+                // Спавним по 1 экземпляру каждого из 10 гигантов ближе к базе (180–360 м)
                 for (int i = 0; i < ModEntities.ALL_COLOSSI.size(); i++) {
                     EntityType<? extends BaseColossusEntity> type = ModEntities.ALL_COLOSSI.get(i);
                     double angle = (2 * Math.PI / ModEntities.ALL_COLOSSI.size()) * i;
-                    double radius = 320.0 + (i * 45.0);
-                    int cx = spawn.getX() + (int) (Math.cos(angle) * radius);
-                    int cz = spawn.getZ() + (int) (Math.sin(angle) * radius);
+                    double radius = 180.0 + (i * 18.0);
+                    int cx = pPos.getX() + (int) (Math.cos(angle) * radius);
+                    int cz = pPos.getZ() + (int) (Math.sin(angle) * radius);
                     int cy = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, cx, cz);
 
                     BaseColossusEntity colossus = type.create(world);
@@ -52,6 +56,11 @@ public class WorldEventHandler {
                 }
                 state.markDirty();
             }
+
+            // При входе выводим координаты станции и мест катастроф
+            BlockPos bp = state.basePos;
+            player.sendMessage(Text.literal("§6[СТАНЦИЯ «СЕВЕР-9»] §fКоординаты базы: §aX=" + bp.getX() + " Y=" + bp.getY() + " Z=" + bp.getZ()), false);
+            player.sendMessage(Text.literal("§7Команды: §f/horizon base §7(на базу) | §f/horizon spawn 1..10 §7(призвать Колосса)"), false);
         });
 
         // 2. Сдача фотографий и аудиозаписей в Изумрудный Терминал на базе
@@ -89,8 +98,7 @@ public class WorldEventHandler {
                         return ActionResult.SUCCESS;
                     }
 
-                    // Если нажать по терминалу пустой рукой — покажет общий прогресс
-                    player.sendMessage(Text.literal("§6[АРХИВ СТАНЦИИ] §fФото: §b" + state.photoCount + "/10 §f| Звук: §e" + state.audioCount + "/10 §f| Рация: §a" + state.radioCount + "/10"), true);
+                    player.sendMessage(Text.literal("§6[АРХИВ СТАНЦИИ] §fДоклады: §a" + state.radioCount + "/10 §f| Фото: §b" + state.photoCount + "/10 §f| Звук: §e" + state.audioCount + "/10"), true);
                     return ActionResult.SUCCESS;
                 }
             }
