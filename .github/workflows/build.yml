@@ -80,17 +80,35 @@ jobs:
               f.write(body)
           EOF
 
-      - name: Generate Mod Icon
+      - name: Generate Mod Icon (Pure Python)
         run: |
           python3 - << 'EOF'
-          from PIL import Image, ImageDraw
-          img = Image.new('RGB', (128, 128), (10, 12, 16))
-          d = ImageDraw.Draw(img)
-          d.rectangle([0, 0, 127, 127], outline=(200, 30, 30), width=4)
-          d.ellipse([34, 34, 94, 94], outline=(220, 40, 40), width=4)
-          d.rectangle([61, 28, 67, 100], fill=(220, 40, 40))
-          d.rectangle([28, 61, 100, 67], fill=(220, 40, 40))
-          img.save('src/main/resources/assets/horizonzero/icon.png')
+          import zlib, struct, os
+
+          os.makedirs('src/main/resources/assets/horizonzero', exist_ok=True)
+          w, h = 128, 128
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              for x in range(w):
+                  dx, dy = x - 64, y - 64
+                  dist2 = dx*dx + dy*dy
+                  if x < 4 or x >= 124 or y < 4 or y >= 124:
+                      raw.extend([200, 30, 30, 255])
+                  elif 784 <= dist2 <= 1024:
+                      raw.extend([220, 40, 40, 255])
+                  elif (61 <= x <= 66 and 28 <= y <= 100) or (28 <= x <= 100 and 61 <= y <= 66):
+                      raw.extend([220, 40, 40, 255])
+                  else:
+                      raw.extend([12, 14, 18, 255])
+
+          def chunk(tag, data):
+              return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+
+          ihdr = struct.pack("!IIBBBBB", w, h, 8, 6, 0, 0, 0)
+          png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) + chunk(b'IDAT', zlib.compress(bytes(raw))) + chunk(b'IEND', b'')
+          with open('src/main/resources/assets/horizonzero/icon.png', 'wb') as f:
+              f.write(png)
           EOF
 
       - name: Set up JDK 21
