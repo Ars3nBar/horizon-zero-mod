@@ -1,6 +1,6 @@
 package com.horizonzero.item;
 
-import com.horizonzero.entity.ColossusEntity;
+import com.horizonzero.entity.BaseColossusEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -24,11 +24,11 @@ public class RecorderItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient) {
-            Box area = user.getBoundingBox().expand(250.0);
-            List<ColossusEntity> giants = world.getEntitiesByClass(ColossusEntity.class, area, e -> true);
+            Box area = user.getBoundingBox().expand(350.0);
+            List<BaseColossusEntity> giants = world.getEntitiesByClass(BaseColossusEntity.class, area, e -> true);
 
             if (!giants.isEmpty()) {
-                ColossusEntity nearest = giants.get(0);
+                BaseColossusEntity nearest = giants.get(0);
                 ItemStack audio = new ItemStack(ModItems.AUDIO_EVIDENCE);
                 String name = nearest.getAnomalyTitle();
                 audio.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§eАудиозапись: " + name));
@@ -41,7 +41,7 @@ public class RecorderItem extends Item {
                 user.getItemCooldownManager().set(this, 60);
             } else {
                 world.playSound(null, user.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.6f, 0.7f);
-                user.sendMessage(Text.literal("§7[ДИКТОФОН] Только помехи... Подойдите ближе к Колоссу (менее 250 м)."), true);
+                user.sendMessage(Text.literal("§7[ДИКТОФОН] Только помехи... Подойдите ближе к Колоссу (менее 350 м)."), true);
                 user.getItemCooldownManager().set(this, 20);
             }
         }
