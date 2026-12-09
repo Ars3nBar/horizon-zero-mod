@@ -1,6 +1,9 @@
 package com.horizonzero.world;
 
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -13,6 +16,9 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class HorizonState extends PersistentState {
     public boolean worldInitialized = false;
     public int radioCount = 0;
@@ -20,6 +26,9 @@ public class HorizonState extends PersistentState {
     public int audioCount = 0;
     public boolean completed = false;
     public BlockPos basePos = BlockPos.ORIGIN;
+
+    public List<String> discoveredNames = new ArrayList<>();
+    public List<String> reportedNames = new ArrayList<>();
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
@@ -29,6 +38,15 @@ public class HorizonState extends PersistentState {
         nbt.putInt("audioCount", audioCount);
         nbt.putBoolean("completed", completed);
         nbt.putLong("basePos", basePos.asLong());
+
+        NbtList discList = new NbtList();
+        for (String s : discoveredNames) discList.add(NbtString.of(s));
+        nbt.put("discoveredNames", discList);
+
+        NbtList repList = new NbtList();
+        for (String s : reportedNames) repList.add(NbtString.of(s));
+        nbt.put("reportedNames", repList);
+
         return nbt;
     }
 
@@ -40,6 +58,13 @@ public class HorizonState extends PersistentState {
         state.audioCount = tag.getInt("audioCount");
         state.completed = tag.getBoolean("completed");
         state.basePos = BlockPos.fromLong(tag.getLong("basePos"));
+
+        NbtList discList = tag.getList("discoveredNames", NbtElement.STRING_TYPE);
+        for (int i = 0; i < discList.size(); i++) state.discoveredNames.add(discList.getString(i));
+
+        NbtList repList = tag.getList("reportedNames", NbtElement.STRING_TYPE);
+        for (int i = 0; i < repList.size(); i++) state.reportedNames.add(repList.getString(i));
+
         return state;
     }
 
@@ -58,9 +83,28 @@ public class HorizonState extends PersistentState {
         return state;
     }
 
-    public void addRadioEvidence() {
-        if (radioCount < 10) radioCount++;
-        markDirty();
+    public void markDiscovered(String anomalyName) {
+        if (!discoveredNames.contains(anomalyName)) {
+            discoveredNames.add(anomalyName);
+            markDirty();
+        }
+    }
+
+    public String getNextUnreportedDiscovery() {
+        for (String name : discoveredNames) {
+            if (!reportedNames.contains(name)) {
+                return name;
+            }
+        }
+        return null;
+    }
+
+    public void markReported(String anomalyName) {
+        if (!reportedNames.contains(anomalyName)) {
+            reportedNames.add(anomalyName);
+            if (radioCount < 10) radioCount++;
+            markDirty();
+        }
     }
 
     public void addPhotoEvidence() {
@@ -80,9 +124,8 @@ public class HorizonState extends PersistentState {
             for (ServerPlayerEntity player : world.getPlayers()) {
                 world.playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 1.0f, 1.0f);
                 player.sendMessage(Text.literal("§8=========================================="), false);
-                player.sendMessage(Text.literal("§a§l[ЦЕНТР СВЯЗИ]: ВСЕ 10 УЛИК, СНИМКОВ И ЗАПИСЕЙ ПОЛУЧЕНЫ!"), false);
+                player.sendMessage(Text.literal("§a§l[ЦЕНТР СВЯЗИ]: ВСЕ 10 ДОКЛАДОВ, СНИМКОВ И ЗАПИСЕЙ ПОЛУЧЕНЫ!"), false);
                 player.sendMessage(Text.literal("§fПротокол «Горизонт-0» полностью выполнен. Мод пройден!"), false);
-                player.sendMessage(Text.literal("§7Внимание: Колоссы всё ещё остаются в секторе. Будьте осторожны."), false);
                 player.sendMessage(Text.literal("§8=========================================="), false);
             }
         }
