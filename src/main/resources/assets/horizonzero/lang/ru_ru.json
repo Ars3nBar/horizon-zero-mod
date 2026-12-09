@@ -1,0 +1,10 @@
+{
+  "itemGroup.horizonzero.main": "Проект: Горизонт-0",
+  "item.horizonzero.radio": "Полевая рация «Гранит»",
+  "item.horizonzero.camera": "Спец-фотоаппарат «Зенит-А»",
+  "item.horizonzero.recorder": "Акустический диктофон",
+  "item.horizonzero.photo_evidence": "Снимок Колосса",
+  "item.horizonzero.audio_evidence": "Аудиозапись аномалии",
+  "item.horizonzero.field_evidence": "Физическая улика аномалии",
+  "entity.horizonzero.colossus": "Колосс Периметра"
+}
