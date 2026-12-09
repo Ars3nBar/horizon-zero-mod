@@ -8,8 +8,8 @@
   },
   "elements": [
     {
-      "from":,
-      "to":,
+      "from": [3, 4, 6],
+      "to": [13, 10, 11],
       "faces": {
         "north": {"texture": "#body"},
         "south": {"texture": "#body"},
@@ -20,8 +20,8 @@
       }
     },
     {
-      "from":,
-      "to":,
+      "from": [6, 5, 3],
+      "to": [10, 9, 6],
       "faces": {
         "north": {"texture": "#lens"},
         "east": {"texture": "#body"},
@@ -31,8 +31,8 @@
       }
     },
     {
-      "from":,
-      "to":,
+      "from": [4, 10, 7],
+      "to": [6, 11, 9],
       "faces": {
         "north": {"texture": "#button"},
         "south": {"texture": "#button"},
@@ -43,8 +43,8 @@
     }
   ],
   "display": {
-    "thirdperson_righthand": {"translation":, "scale": [0.7, 0.7, 0.7]},
-    "firstperson_righthand": {"rotation": [0, -15, 0], "translation":, "scale": [0.75, 0.75, 0.75]},
-    "gui": {"rotation":, "scale": [1.0, 1.0, 1.0]}
+    "thirdperson_righthand": {"translation": [0, 2, 0], "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [0, -15, 0], "translation": [2, 2, 0], "scale": [0.75, 0.75, 0.75]},
+    "gui": {"rotation": [25, -35, 0], "scale": [1.0, 1.0, 1.0]}
   }
 }
