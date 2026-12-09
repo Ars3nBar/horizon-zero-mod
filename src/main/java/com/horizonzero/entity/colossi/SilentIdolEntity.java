@@ -16,13 +16,13 @@ public class SilentIdolEntity extends BaseColossusEntity {
     public void tick() {
         super.tick();
         if (!this.getWorld().isClient) {
-            PlayerEntity player = this.getWorld().getClosestPlayer(this, 300.0);
+            PlayerEntity player = this.getWorld().getClosestPlayer(this, 400.0);
             if (player != null) {
                 Vec3d look = player.getRotationVector().normalize();
                 Vec3d toIdol = this.getPos().subtract(player.getEyePos()).normalize();
-                // Если игрок отвернулся — статуя быстро скользит к нему
+                // Когда игрок отвернулся — статуя еле заметно ползёт (0.03 блока/тик)
                 if (look.dotProduct(toIdol) < 0.2) {
-                    Vec3d step = player.getPos().subtract(this.getPos()).normalize().multiply(0.45);
+                    Vec3d step = player.getPos().subtract(this.getPos()).normalize().multiply(0.03);
                     this.setVelocity(step.x, this.getVelocity().y, step.z);
                 } else {
                     this.setVelocity(0, this.getVelocity().y, 0);
