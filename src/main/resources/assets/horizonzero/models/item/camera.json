@@ -1,0 +1,50 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "body": "minecraft:block/polished_deepslate",
+    "lens": "minecraft:block/tinted_glass",
+    "button": "minecraft:block/redstone_block",
+    "particle": "minecraft:block/polished_deepslate"
+  },
+  "elements": [
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#body"},
+        "south": {"texture": "#body"},
+        "east": {"texture": "#body"},
+        "west": {"texture": "#body"},
+        "up": {"texture": "#body"},
+        "down": {"texture": "#body"}
+      }
+    },
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#lens"},
+        "east": {"texture": "#body"},
+        "west": {"texture": "#body"},
+        "up": {"texture": "#body"},
+        "down": {"texture": "#body"}
+      }
+    },
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#button"},
+        "south": {"texture": "#button"},
+        "east": {"texture": "#button"},
+        "west": {"texture": "#button"},
+        "up": {"texture": "#button"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {"translation":, "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [0, -15, 0], "translation":, "scale": [0.75, 0.75, 0.75]},
+    "gui": {"rotation":, "scale": [1.0, 1.0, 1.0]}
+  }
+}
