@@ -1,0 +1,47 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "body": "minecraft:block/iron_block",
+    "mic": "minecraft:block/blackstone",
+    "led": "minecraft:block/gold_block",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#body"},
+        "south": {"texture": "#body"},
+        "east": {"texture": "#body"},
+        "west": {"texture": "#body"},
+        "up": {"texture": "#body"},
+        "down": {"texture": "#body"}
+      }
+    },
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#mic"},
+        "south": {"texture": "#mic"},
+        "east": {"texture": "#mic"},
+        "west": {"texture": "#mic"},
+        "up": {"texture": "#mic"}
+      }
+    },
+    {
+      "from": [7, 8, 6.8],
+      "to":,
+      "faces": {
+        "north": {"texture": "#led"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {"translation":, "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [0, -20, 0], "translation":, "scale": [0.75, 0.75, 0.75]},
+    "gui": {"rotation": [25, -35, 0], "scale": [1.1, 1.1, 1.1]}
+  }
+}
+
