@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "horizonzero",
+  "version": "${version}",
+  "name": "Проект Горизонт-0",
+  "description": "Хоррор-выживание в стиле мегалофобии. Исследуй аномалии, снимай гигантов и передавай улики на базу.",
+  "authors": [
+    "Operator"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.horizonzero.HorizonZeroMod"
+    ],
+    "client": [
+      "com.horizonzero.HorizonZeroClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
+
