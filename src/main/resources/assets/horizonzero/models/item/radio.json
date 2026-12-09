@@ -1,0 +1,46 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "body": "minecraft:block/blackstone",
+    "screen": "minecraft:block/emerald_block",
+    "antenna": "minecraft:block/iron_block",
+    "particle": "minecraft:block/blackstone"
+  },
+  "elements": [
+    {
+      "from":,
+      "to":,
+      "faces": {
+        "north": {"texture": "#body"},
+        "south": {"texture": "#body"},
+        "east": {"texture": "#body"},
+        "west": {"texture": "#body"},
+        "up": {"texture": "#body"},
+        "down": {"texture": "#body"}
+      }
+    },
+    {
+      "from": [6, 7, 5.8],
+      "to":,
+      "faces": {
+        "north": {"texture": "#screen"}
+      }
+    },
+    {
+      "from": [9.5, 11, 7.5],
+      "to": [10.5, 16, 8.5],
+      "faces": {
+        "north": {"texture": "#antenna"},
+        "south": {"texture": "#antenna"},
+        "east": {"texture": "#antenna"},
+        "west": {"texture": "#antenna"},
+        "up": {"texture": "#antenna"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {"translation":, "scale": [0.7, 0.7, 0.7]},
+    "firstperson_righthand": {"rotation": [0, -25, 0], "translation":, "scale": [0.75, 0.75, 0.75]},
+    "gui": {"rotation": [25, -35, 0], "scale": [1.1, 1.1, 1.1]}
+  }
+}
