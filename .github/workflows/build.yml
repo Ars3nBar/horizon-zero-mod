@@ -1,28 +1,122 @@
-name: Build Fabric Mod
+name: Build & Auto-Release
 
 on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Generate Auto-Changelog
+        id: changelog
+        run: |
+          python3 - << 'EOF'
+          import subprocess, os
+
+          try:
+              commit_msg = subprocess.check_output(['git', 'log', '-1', '--pretty=%B']).decode('utf-8').strip()
+          except Exception:
+              commit_msg = "Обновление проекта"
+
+          try:
+              diff_files = subprocess.check_output(['git', 'diff', '--name-status', 'HEAD~1', 'HEAD']).decode('utf-8').strip().splitlines()
+          except Exception:
+              diff_files = []
+
+          count = len(diff_files)
+          if count >= 6:
+              scale = "КРУПНОЕ ОБНОВЛЕНИЕ (Major Update)"
+          elif count >= 2:
+              scale = "СРЕДНЕЕ ОБНОВЛЕНИЕ (Feature / Fix Update)"
+          else:
+              scale = "МЕЛКИЙ ПАТЧ (Hotfix)"
+
+          changes = []
+          for line in diff_files:
+              parts = line.split('\t')
+              if len(parts) < 2:
+                  continue
+              status, path = parts[0], parts[1]
+              act = "Добавлен" if status.startswith('A') else ("Удалён" if status.startswith('D') else "Изменён")
+              fname = os.path.basename(path)
+
+              if "colossi" in path or "Colossus" in path:
+                  area = "Колоссы и их поведение/рендер"
+              elif "item" in path:
+                  area = "Снаряжение (рация, камера, диктофон)"
+              elif "world" in path or "Structure" in path or "Disaster" in path:
+                  area = "Генерация мира, база и сюжетный прогресс"
+              elif "models" in path:
+                  area = "3D-модели предметов"
+              elif "lang" in path:
+                  area = "Русская локализация"
+              elif "dimension_type" in path:
+                  area = "Высота неба и параметры мира"
+              elif "Command" in path:
+                  area = "Игровые команды /horizon"
+              else:
+                  area = "Системные файлы сборки"
+
+              changes.append(f"- **{act}** `{fname}` — *{area}*")
+
+          if not changes:
+              changes.append("- Первичная сборка или ручной запуск релиза.")
+
+          body = f"### Масштаб релиза: {scale}\n"
+          body += f"**Комментарий автора:** {commit_msg}\n\n"
+          body += f"#### Автоматический список изменений ({count} файл.):\n" + "\n".join(changes)
+
+          with open("RELEASE_NOTES.md", "w", encoding="utf-8") as f:
+              f.write(body)
+          EOF
+
+      - name: Generate Mod Icon
+        run: |
+          python3 - << 'EOF'
+          from PIL import Image, ImageDraw
+          img = Image.new('RGB', (128, 128), (10, 12, 16))
+          d = ImageDraw.Draw(img)
+          d.rectangle([0, 0, 127, 127], outline=(200, 30, 30), width=4)
+          d.ellipse([34, 34, 94, 94], outline=(220, 40, 40), width=4)
+          d.rectangle([61, 28, 67, 100], fill=(220, 40, 40))
+          d.rectangle([28, 61, 100, 67], fill=(220, 40, 40))
+          img.save('src/main/resources/assets/horizonzero/icon.png')
+          EOF
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
+
       - name: Build Mod
         run: gradle build
+
       - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: horizon-zero-mod-jar
           path: build/libs/*.jar
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.${{ github.run_number }}
+          name: "Проект: Горизонт-0 (v1.1.${{ github.run_number }})"
+          body_path: RELEASE_NOTES.md
+          files: build/libs/horizon-zero-*.jar
