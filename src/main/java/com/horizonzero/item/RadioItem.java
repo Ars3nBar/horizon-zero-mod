@@ -22,25 +22,17 @@ public class RadioItem extends Item {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient && world instanceof ServerWorld serverWorld) {
             HorizonState state = HorizonState.getServerState(serverWorld);
-            boolean transmitted = false;
+            String discovered = state.getNextUnreportedDiscovery();
 
-            for (int i = 0; i < user.getInventory().size(); i++) {
-                ItemStack invStack = user.getInventory().getStack(i);
-                if (invStack.isOf(ModItems.FIELD_EVIDENCE)) {
-                    invStack.decrement(1);
-                    state.addRadioEvidence();
-                    transmitted = true;
-                    break;
-                }
-            }
-
-            if (transmitted) {
+            if (discovered != null) {
+                state.markReported(discovered);
                 world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1.0f, 1.4f);
-                user.sendMessage(Text.literal("§a[РАЦИЯ «ГРАНИТ»] Улика успешно передана на базу! (" + state.radioCount + "/10)"), false);
+                user.sendMessage(Text.literal("§a[РАЦИЯ «ГРАНИТ»] Переданы разведданные об объекте: §f" + discovered + " §a(" + state.radioCount + "/10)"), false);
+                user.sendMessage(Text.literal("§7Не забудьте отнести сам снимок и аудиозапись на базу!"), true);
                 state.checkCompletion(serverWorld);
             } else {
                 world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.PLAYERS, 0.8f, 0.6f);
-                user.sendMessage(Text.literal("§6[СВОДКА БАЗЫ] §fПо рации: §a" + state.radioCount + "/10 §f| Фото: §b" + state.photoCount + "/10 §f| Звук: §e" + state.audioCount + "/10"), false);
+                user.sendMessage(Text.literal("§6[СВОДКА] §fДоклады: §a" + state.radioCount + "/10 §f| Фото на базе: §b" + state.photoCount + "/10 §f| Звук: §e" + state.audioCount + "/10 §7(Сделайте новое фото)"), false);
             }
             user.getItemCooldownManager().set(this, 20);
         }
